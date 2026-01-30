@@ -40,13 +40,32 @@ quantumelodic-unified/
 │   └── package.json
 ├── supabase/
 │   └── schema.sql               # Database schema
-├── render.yaml                  # Backend deployment
+├── docker-compose.yml           # Full stack orchestration
+├── k8s-deployment.yaml          # Kubernetes manifests
+├── render.yaml                  # Render.com deployment
 └── README.md
 ```
 
 ## Quick Start
 
-### Backend
+### Option 1: Docker Compose (Recommended)
+
+```bash
+# Copy environment template and configure
+cp .env.example .env
+# Edit .env with your Supabase credentials
+
+# Start all services
+docker-compose up -d
+
+# Access the application
+# Frontend: http://localhost:8080
+# Backend API: http://localhost:5000/api/health
+```
+
+### Option 2: Local Development
+
+#### Backend
 
 ```bash
 cd backend
@@ -62,7 +81,7 @@ cp .env.example .env
 python api/main.py
 ```
 
-### Frontend
+#### Frontend
 
 ```bash
 cd frontend
@@ -94,6 +113,24 @@ npm run dev
 | `/api/full-analysis` | POST | Complete pipeline |
 
 ## Deployment
+
+### Docker Compose (Self-hosted)
+
+```bash
+docker-compose up -d --build
+```
+
+The frontend is served at port 8080 with nginx, which also reverse-proxies `/api/` requests to the Flask backend on port 5000.
+
+### Kubernetes
+
+Apply the manifests in `k8s-deployment.yaml`:
+
+```bash
+kubectl apply -f k8s-deployment.yaml
+```
+
+This creates backend (3 replicas) and frontend (2 replicas) deployments with health checks and resource limits.
 
 ### Backend (Render.com)
 
@@ -128,7 +165,7 @@ Add environment variables in Vercel dashboard:
 - **Frontend**: React, TypeScript, Vite, Tailwind CSS, Framer Motion
 - **Database**: Supabase (PostgreSQL)
 - **Audio**: Web Audio API
-- **Deployment**: Render (backend), Vercel (frontend)
+- **Deployment**: Docker Compose, Kubernetes, Render (backend), Vercel (frontend)
 
 ## Contributing
 
